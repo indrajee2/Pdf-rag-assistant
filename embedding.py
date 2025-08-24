@@ -1,4 +1,5 @@
 import os
+import shutil
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
@@ -22,7 +23,7 @@ def document_embedding(document):
     vector_store=FAISS.from_documents(all_splits,embeddings)
     file_path=os.path.join(BASE_DIR,"PDF")
     if os.path.exists(file_path):
-        os.remove(file_path)
+        shutil.rmtree(file_path)
         vector_store.save_local(file_path)
     vector_store.save_local(file_path)
     return "pdf uploaded successfully"
@@ -32,7 +33,7 @@ def retriever_func():
     """this function takes the user query and session id to match 
     the address of pdf content .
     and search the similar result from the vector database"""
-
+    
     vactor_db=FAISS.load_local(f"user_pdf/PDF",embeddings,allow_dangerous_deserialization=True)
     if not vactor_db:
         return f"Something went wrong"

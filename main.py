@@ -6,12 +6,19 @@ from fastapi import FastAPI, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
 from embedding import document_embedding
 from schemas import Query
-from Chatbot.groq_model import chat_bot
+from groq_model import chat_bot
 
 app = FastAPI() 
 BASE_DIR="user_pdf"
 
-@app.post("/Upload_pdf/")
+TESSERACT_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+
+# Check if path exists
+if os.path.exists(TESSERACT_PATH):
+    pytesseract.pytesseract.tesseract_cmd = TESSERACT_PATH
+ 
+
+@app.post("/upload-pdf/")
 async def extract_text_from_pdf(pdf_file: UploadFile = File(...)):
     """ The api allow user to upload their pdf 
         1. when user upload the pdf this function generate the randon id as session id

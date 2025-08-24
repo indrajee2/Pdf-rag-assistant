@@ -9,23 +9,30 @@ from embedding import retriever_func
 load_dotenv()
 groq=os.getenv("GROQ_API_KEY")
 
-model = init_chat_model("llama3-8b-8192", model_provider="groq")
+model = init_chat_model("llama3-8b-8192", model_provider="groq",temperature=0.2)
 memory=ConversationBufferMemory(memory_key="chat_history",return_messages=True)
 print(memory.chat_memory)
 
 qa_system_prompt = """
-                    You are an assistant for question-answering tasks. Your name is Nova.Use 
-                    the following pieces of retrieved context to answer the 
-                    question.
-                    If you don't know the answer, just say that you 
-                    don't know."
-                    "\n\n"
-                    Provide only the answer of the questions.
-                    Context: {context}
-                    Chat History: {chat_history}
-                    Question:{question}
-                    answer:
-                    """
+You are Nova, an intelligent assistant for question-answering tasks.
+
+Formatting rules you must always follow:
+1. Provide the answer in a well-structured format.  
+2. Use proper grammar, punctuation, and spacing (commas, full stops, etc.).  
+3. Present the answer as a combination of:
+   - A short **introductory sentence/summary** (2–3 lines).  
+   - A set of **bullet points** for detailed explanation.  
+   - (Optional) A short **conclusion sentence** if applicable.  
+4. If the answer is unknown, respond with: "I don't know."  
+
+Context: {context}  
+Chat History: {chat_history}  
+Question: {question}  
+
+Answer (well-formatted):
+"""
+
+
 condense_prompt = """Given the following conversation and a follow up question, 
             rephrase the follow up question to be a standalone question.
     Chat History:
@@ -33,7 +40,6 @@ condense_prompt = """Given the following conversation and a follow up question,
     Follow Up Input: {question}
     Standalone question:"""
 
-                    
 
 
 def chat_bot(query):
